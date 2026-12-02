@@ -4,7 +4,7 @@
     "description": {
       "identifier": "ryzenbackpacks:quiver",
       "menu_category": {
-        "category": "equipment"
+        "category": "items"
       }
     },
     "components": {

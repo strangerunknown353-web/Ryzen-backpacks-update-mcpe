@@ -230,7 +230,7 @@ function storeInto(contents, container, inventorySlot, tier) {
  * Deposits everything storable from the main inventory (hotbar is left
  * alone unless includeHotbar). Returns { moved, skipped, full }.
  */
-export function depositAll(session, { includeHotbar = false, filter = null } = {}) {
+export function depositAll(session, { includeHotbar = false, filter = null, skipSlots = [] } = {}) {
   return (
     session.transact((contents, container) => {
       let moved = 0;
@@ -238,7 +238,7 @@ export function depositAll(session, { includeHotbar = false, filter = null } = {
       let full = false;
       for (let i = includeHotbar ? 0 : 9; i < container.size; i++) {
         const stack = container.getItem(i);
-        if (!stack || (includeHotbar && i === session.lastSlot)) continue;
+        if (!stack || (includeHotbar && i === session.lastSlot) || skipSlots.includes(i)) continue;
         if (filter && !filter(stack.typeId)) continue;
         if (session.tier.accepts && !session.tier.accepts.test(stack.typeId)) continue;
         if (whyCantStore(stack)) {
@@ -387,4 +387,19 @@ export function consumeOne(session, typeId) {
       return true;
     }) ?? false
   );
+}
+
+/**
+ * Overflow pickup: stores a whole ItemStack (e.g. one lying on the ground)
+ * if ALL of it fits. Returns true if stored.
+ */
+export function storeWholeStack(session, itemStack) {
+  if (whyCantStore(itemStack)) return false;
+  if (session.tier.accepts && !session.tier.accepts.test(itemStack.typeId)) return false;
+  return !!session.transact((contents) => {
+    const trial = contents.map((e) => (e ? { ...e } : null));
+    if (insertEntry(trial, serializeItemStack(itemStack)) > 0) return false;
+    trial.forEach((e, i) => (contents[i] = e));
+    return true;
+  });
 }

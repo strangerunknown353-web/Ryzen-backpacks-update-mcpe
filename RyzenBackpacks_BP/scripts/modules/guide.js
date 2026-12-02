@@ -99,7 +99,8 @@ const abilities = (player) =>
   textPage(
     player,
     "§lAbilities",
-    "§7Abilities work while the backpack is in your inventory, worn, or in your off-hand. Switch each one on or off from its menu. Your hotbar is never auto-stashed.\n\n" +
+    "§7Abilities work while the backpack is anywhere in your inventory, worn, or in your off-hand. You get a chat message when one turns on, and every backpack menu shows §aActive now§7. Switch each one on or off from its menu. Auto-stash never touches the item in your hand.\n\n" +
+      "§fEvery backpack §9Overflow Pickup§r: when your inventory is full, items you walk over go into your backpack.\n\n" +
       TIERS.filter((t) => t.ability).map((t) => `${tierDisplayName(t)} §9${t.ability.name}\n§r${t.ability.desc}`).join("\n\n")
   );
 
@@ -146,14 +147,19 @@ world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
   system.run(() => openGuide(player).catch((e) => console.warn(`[RyzenBackpacks] guide: ${e}`)));
 });
 
-// ---- first-join welcome ----
+// ---- join message: first time = welcome + free guide, afterwards a one-line version check ----
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (!initialSpawn || player.getDynamicProperty(WELCOMED)) return;
-  player.setDynamicProperty(WELCOMED, true);
+  if (!initialSpawn) return;
+  const first = !player.getDynamicProperty(WELCOMED);
   system.runTimeout(() => {
     try {
+      if (!first) {
+        player.sendMessage(`§6[Ryzen Backpacks] §fv${ADDON_VERSION} §aactive§7 - backpack abilities are on. Use a Backpack Guide for help.`);
+        return;
+      }
+      player.setDynamicProperty(WELCOMED, true);
       player.sendMessage(
-        `§6§lRyzen Backpacks ${ADDON_VERSION}§r§7 is installed! Here's a §eBackpack Guide§7. Use it to learn about all 19 backpacks, abilities and items.`
+        `§6§lRyzen Backpacks ${ADDON_VERSION}§r§7 is installed! Here's a §eBackpack Guide§7 - use it to learn about all 19 backpacks, abilities and items.`
       );
       const left = player.getComponent("minecraft:inventory").container.addItem(new ItemStack(GUIDE_ITEM, 1));
       if (left) player.dimension.spawnItem(left, player.location);

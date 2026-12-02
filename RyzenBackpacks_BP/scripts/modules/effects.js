@@ -9,7 +9,7 @@ const OPEN_SOUND = {
   gold: "armor.equip_gold", diamond: "armor.equip_diamond", netherite: "armor.equip_netherite",
   end: "random.enderchestopen", magic: "block.enchanting_table.use", ender: "random.enderchestopen",
   farmer: "dig.grass", miner: "armor.equip_chain", builder: "dig.stone", explorer: "item.book.page_turn",
-  ocean: "bucket.fill_water", nether: "fire.ignite", sculk: "mob.warden.heartbeat", cherry: "dig.cherry_leaves",
+  ocean: "bucket.fill_water", nether: "fire.ignite", sculk: "mob.warden.heartbeat", cherry: "place.cherry_leaves",
   redstone: "random.click", emerald: "random.orb",
 };
 
@@ -84,12 +84,16 @@ export function abilityFlair(player, kind, location = chestHeight(player)) {
     case "petals":
       burst(d, location, "minecraft:cherry_leaves_particle", 4, 0.6);
       break;
+    case "secondwind":
+      playSound(player, "random.totem", 1.4, 0.5);
+      burst(d, location, "minecraft:heart_particle", 6, 0.6);
+      break;
     case "void":
       playSound(player, "mob.endermen.portal", 1.0, 1.0);
       burst(d, location, "minecraft:basic_portal_particle", 30, 1.0);
       break;
     case "sculk":
-      playSound(player, "block.sculk_sensor.clicking", 1.0, 0.7);
+      playSound(player, "power.on.sculk_sensor", 1.0, 0.7);
       break;
     case "toggle":
       playSound(player, "random.click", 1.4, 0.6);

@@ -65,7 +65,7 @@ def item_json(ident, icon, rarity, glint, stack, tags, wearable):
     if tags:
         comps["minecraft:tags"] = {"tags": tags}
     return {"format_version": "1.21.60",
-            "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": "equipment"}},
+            "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": "items"}},
                                "components": comps}}
 
 def recipe_json(name, ident, pattern, key):

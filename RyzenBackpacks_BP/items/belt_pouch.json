@@ -4,7 +4,7 @@
     "description": {
       "identifier": "ryzenbackpacks:belt_pouch",
       "menu_category": {
-        "category": "equipment"
+        "category": "items"
       }
     },
     "components": {

@@ -18,6 +18,8 @@ import { DYNAMIC_PROPS } from "../data/constants.js";
 import { upgradeFlair, abilityFlair, playSound } from "../effects.js";
 import { lockOwner, hasLockItem, lockBackpack, unlockBackpack } from "../lock.js";
 import { SETTING_DEFS, getSettings, saveSettings } from "../settings.js";
+import { activeAbilities } from "../abilities.js";
+import { TIERS } from "../data/tierConfig.js";
 
 /**
  * Main backpack screen. v3: only filled slots are listed (no wall of
@@ -45,6 +47,7 @@ export async function openBackpackMenu(player, session) {
         `${fillBar(used, cap)}\n§7${used}/${cap} slots used\n` +
           (session.tier.shared ? "§3Shared Ender storage - same items in every Ender Backpack you own.\n" : "") +
           (session.tier.ability ? `§9${session.tier.ability.name}: §7${session.tier.ability.desc}\n` : "") +
+          activeLine(player) +
           "\n" +
           `§7Tap an item to take the whole stack.\n` +
           (session.tier.wearable
@@ -59,9 +62,9 @@ export async function openBackpackMenu(player, session) {
     add("§2+ Store Item", "textures/ui/download_backup", "store");
     add("§2Deposit Inventory\n§8(keeps your hotbar)", "textures/ui/inventory_icon", "deposit");
     if (used > 0) {
-      add("§6Take All", "textures/ui/upload_glyph", "takeAll");
+      add("§6Take All", "textures/ui/move", "takeAll");
       add("§6Take Some...", "textures/ui/arrow_down_small", "takeSome");
-      if (used > 4) add("§3Search", "textures/ui/magnifyingGlass", "search");
+      add("§3Search", "textures/ui/magnifyingGlass", "search");
       add("§9Sort & Merge", "textures/ui/refresh_light", "sort");
     }
     if (session.tier.ability) {
@@ -84,6 +87,7 @@ export async function openBackpackMenu(player, session) {
       const owner = lockOwner(session);
       if (owner) add(`§6Unlock\n§8locked by ${owner.name} - returns the lock`, "textures/ui/unLock", "unlock");
       else if (hasLockItem(player)) add("§6Lock\n§8only you will be able to open it", "textures/ui/lock_color", "lock");
+      else add("§8Lock\n§8needs a Backpack Lock item", "textures/ui/lock_color", "lockHelp");
     }
     for (const index of filled) add(slotLabel(contents[index]), slotIcon(contents[index]), index);
     add("§7Settings", "textures/ui/settings_glyph_color_2x", "settings");
@@ -119,6 +123,8 @@ export async function openBackpackMenu(player, session) {
         playSound(player, "random.door_close", 1.2);
         player.sendMessage("§6Backpack locked. Only you can open it now.");
       }
+    } else if (action === "lockHelp") {
+      player.sendMessage("§7Craft a §6Backpack Lock§7 (3 iron nuggets + 3 iron ingots) to lock this backpack.");
     } else if (action === "unlock") {
       if (unlockBackpack(player, session)) playSound(player, "random.door_open", 1.2);
     } else if (action === "settings") {
@@ -278,4 +284,13 @@ async function openSearch(player, session) {
     if (takeFromSlot(session, matches[pick.selection - 1]) > 0) playFeedback(player, "itemMoved");
     else return player.sendMessage("§eYour inventory is full.");
   }
+}
+
+/** "Active now: Ore Stash, Magnet" - every ability currently working for this player. */
+function activeLine(player) {
+  const names = [...activeAbilities(player).keys()]
+    .map((id) => TIERS.find((t) => t.id === id)?.ability?.name)
+    .filter(Boolean);
+  const overflow = getSettings(player).overflow ? "§7 + Overflow pickup" : "";
+  return names.length ? `§aActive now: §f${names.join(", ")}${overflow}\n` : `§8No abilities active.${overflow}\n`;
 }

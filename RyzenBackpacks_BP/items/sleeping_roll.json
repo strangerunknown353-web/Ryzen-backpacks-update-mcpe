@@ -4,7 +4,7 @@
     "description": {
       "identifier": "ryzenbackpacks:sleeping_roll",
       "menu_category": {
-        "category": "equipment"
+        "category": "items"
       }
     },
     "components": {

@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, WeatherType } from "@minecraft/server";
 import { playSound, burst } from "./effects.js";
 import { getSettings } from "./settings.js";
 
@@ -65,7 +65,7 @@ function rest(player) {
     if (!isNight()) return;
     world.setTimeOfDay(0);
     try {
-      world.getDimension("overworld").setWeather("Clear");
+      world.getDimension("overworld").setWeather(WeatherType.Clear);
     } catch {}
     resting.clear();
     for (const p of world.getPlayers()) playSound(p, "random.levelup", 0.6, 0.4);

@@ -9,6 +9,8 @@ export const SETTING_DEFS = [
   { key: "particles", label: "Particle effects", def: true },
   { key: "hud", label: "On-screen ability info (coords, mob warnings, stash count)", def: true },
   { key: "abilities", label: "Backpack abilities (master switch)", def: true },
+  { key: "overflow", label: "Overflow pickup: items go into your backpack when your inventory is full", def: true },
+  { key: "notify", label: "Tell me in chat when a backpack ability turns on", def: true },
   { key: "magnetSneak", label: "Sneaking pauses the Magic Backpack magnet", def: true },
 ];
 

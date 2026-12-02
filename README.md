@@ -17,7 +17,12 @@ Held backpacks with real per-slot storage, in 19 types, plus a Belt Pouch, Quive
 5. Polish, search, guide, promo images, release files ✅
 
 ## Install
-Open **`RyzenBackpacks_v3.0.0.mcaddon`** on a device with Minecraft Bedrock, or import the two `.mcpack` files. Enable both packs on your world. Upgrading from v2 keeps your backpacks and their items (the pack UUIDs are unchanged).
+1. In your world's settings, **remove the old Ryzen Backpack packs** (v2 / 1.0.4, and any earlier 3.0.0 build) from *both* Behavior Packs and Resource Packs. Optionally delete them from *Settings > Storage* too.
+2. Open **`RyzenBackpacks_v3.0.0.mcaddon`** (or import the two `.mcpack` files).
+3. Add **Ryzen Backpacks v3.0.0** to the world (Behavior Packs; the Resource Pack is added automatically).
+4. Join: chat should say `[Ryzen Backpacks] v3.0.0 active`.
+
+Your existing backpacks and everything in them are kept: the item IDs haven't changed.
 
 ## Controls
 - **Tap** a backpack: wear it (chestplate slot), or open it.

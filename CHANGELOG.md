@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.0.0 (fixed build)
+
+**Why abilities didn't seem to work, and what's fixed**
+- **New pack UUIDs.** v3 used the same pack IDs as v2. If v2 (1.0.4), or the first 3.0.0 build, was still installed, worlds could keep running the **old** pack. That would explain missing items and missing abilities. The fixed build has its own IDs, so the game can't mix them up. Remove the old pack from your world and add this one; your backpacks and their items stay, because the item IDs haven't changed.
+- **Version check in chat:** every time you join you see `[Ryzen Backpacks] v3.0.0 active`, so you can confirm the right version is running.
+- **Miner and Farmer auto-stash never triggered.** It only looked at the main inventory, but Bedrock puts picked-up items in the **hotbar first**. It now stashes from everywhere except the item in your hand, every second.
+- **Every backpack has an ability now** (19 in total). The 6 main tiers had none:
+  - Leather, *Soft Landing*: long falls slow down, so no fall damage
+  - Copper, *Spring Step*: Jump Boost while sprinting
+  - Iron, *Ironclad*: Resistance below half health
+  - Gold, *Second Wind*: Regeneration II at 30% health (45s cooldown)
+  - Diamond, *Diamond Skin*: Resistance I
+  - Netherite, *Netherite Core*: Resistance I + Fire Resistance while burning
+- **New for every backpack: Overflow Pickup.** When your inventory is full, items you walk over go into a backpack you're carrying.
+- **Abilities are easy to see:**
+  - A chat message when one turns on (`[Ability] Miner Backpack: Ore Stash ON`)
+  - An **Active now** line in every backpack menu
+  - A Second Wind message and hearts
+  - Both notifications and overflow can be switched off in Settings
+- **Things that seemed missing:**
+  - Backpacks are back in the creative **Items** tab, where v2 had them (they'd moved to Equipment).
+  - **Search** and **Lock** buttons always show. Lock explains how to get a lock if you don't have one.
+- **Wrong ids fixed** (checked against Mojang's vanilla data):
+  - Cherry and Sculk sounds didn't exist (now `place.cherry_leaves` and `power.on.sculk_sensor`)
+  - The "Take All" icon didn't exist
+- **Checks:** scripts are type-checked against the official `@minecraft/server` 2.8.0 and `@minecraft/server-ui` 2.1.0 typings. Ability errors are now always written to the content log.
+
 ## 3.0.0
 
 ### Step 5: Polish and release

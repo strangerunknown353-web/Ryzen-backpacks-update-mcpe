@@ -4,7 +4,7 @@
     "description": {
       "identifier": "ryzenbackpacks:backpack_lock",
       "menu_category": {
-        "category": "equipment"
+        "category": "items"
       }
     },
     "components": {

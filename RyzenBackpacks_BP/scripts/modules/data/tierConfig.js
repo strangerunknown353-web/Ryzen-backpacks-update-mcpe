@@ -8,6 +8,12 @@
  * (or off-hand) and switched on. Logic lives in modules/abilities.js.
  */
 export const ABILITIES = {
+  leather:  { name: "Soft Landing",   desc: "Long falls slow down before you hit the ground - no more fall damage." },
+  copper:   { name: "Spring Step",    desc: "Jump Boost I while sprinting." },
+  iron:     { name: "Ironclad",       desc: "Resistance I while you're below half health." },
+  gold:     { name: "Second Wind",    desc: "Regeneration II when you drop to 30% health (45s cooldown)." },
+  diamond:  { name: "Diamond Skin",   desc: "Resistance I all the time." },
+  netherite:{ name: "Netherite Core", desc: "Resistance I, plus Fire Resistance while burning." },
   miner:    { name: "Ore Stash",      desc: "Ores, stone and gems go straight into the backpack. Haste I." },
   farmer:   { name: "Harvester",      desc: "Crops and seeds go into the backpack. Harvested crops replant themselves." },
   builder:  { name: "Block Refill",   desc: "When the block in your hand runs out, it refills from the backpack." },
