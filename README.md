@@ -10,6 +10,6 @@ Held backpacks with real per-slot storage, in 19 types. Version **3.0.0** is in 
 ## 3.0.0 roadmap
 1. Core overhaul: bug fixes, safer storage, better UI ✅
 2. New backpacks and content-keeping upgrades ✅
-3. Backpack abilities
+3. Backpack abilities, sounds and effects ✅
 4. Wearable 3D backpack and settings
 5. Polish, guide, promo images, release files

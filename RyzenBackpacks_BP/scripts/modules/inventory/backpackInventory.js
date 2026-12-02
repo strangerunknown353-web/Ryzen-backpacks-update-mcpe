@@ -33,19 +33,27 @@ const newId = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 0xff
  * Returns null if the held item isn't (or is no longer) a backpack.
  */
 export function openHeldBackpack(player) {
+  return openBackpackAt(player, player.selectedSlotIndex);
+}
+
+/**
+ * Session for the backpack in any inventory slot. `refresh` rewrites its
+ * stored data/tooltip (done when a player opens it); background abilities
+ * pass refresh:false so they don't rewrite items every tick.
+ */
+export function openBackpackAt(player, slot, { refresh = true } = {}) {
   const container = inventoryOf(player);
-  const slot = player.selectedSlotIndex;
-  const held = container.getItem(slot);
-  if (!held) return null;
-  const tier = getTierByItemId(held.typeId);
+  const stack = container.getItem(slot);
+  if (!stack) return null;
+  const tier = getTierByItemId(stack.typeId);
   if (!tier) return null;
 
-  if (typeof held.getDynamicProperty(DYNAMIC_PROPS.ID) !== "string") {
-    held.setDynamicProperty(DYNAMIC_PROPS.ID, newId());
-    container.setItem(slot, held);
+  if (typeof stack.getDynamicProperty(DYNAMIC_PROPS.ID) !== "string") {
+    stack.setDynamicProperty(DYNAMIC_PROPS.ID, newId());
+    container.setItem(slot, stack);
   }
-  const session = new BackpackSession(player, held.getDynamicProperty(DYNAMIC_PROPS.ID), tier, slot);
-  session.transact(() => {}); // normalises old v2 data + refreshes the tooltip
+  const session = new BackpackSession(player, stack.getDynamicProperty(DYNAMIC_PROPS.ID), tier, slot);
+  if (refresh) session.transact(() => {}); // normalises old v2 data + refreshes the tooltip
   return session;
 }
 
@@ -72,6 +80,19 @@ export class BackpackSession {
       }
     }
     return null;
+  }
+
+  /** Reads a dynamic property on the backpack item. */
+  getFlag(key) {
+    return this.locate()?.stack.getDynamicProperty(key);
+  }
+
+  /** Sets a dynamic property on the backpack item (and refreshes its tooltip). */
+  setFlag(key, value) {
+    return this.transact((contents, container, found) => {
+      found.stack.setDynamicProperty(key, value); // transact() saves found.stack afterwards
+      return true;
+    });
   }
 
   /** Fresh copy of the contents, or null if the backpack is gone. */
@@ -110,7 +131,7 @@ export class BackpackSession {
       return undefined;
     }
     const contents = this.read(found.stack);
-    const result = mutate(contents, found.container);
+    const result = mutate(contents, found.container, found);
     this.write(found.stack, contents);
     found.container.setItem(found.slot, found.stack);
     return result;
@@ -179,7 +200,7 @@ function storeInto(contents, container, inventorySlot) {
  * Deposits everything storable from the main inventory (hotbar is left
  * alone unless includeHotbar). Returns { moved, skipped, full }.
  */
-export function depositAll(session, { includeHotbar = false } = {}) {
+export function depositAll(session, { includeHotbar = false, filter = null } = {}) {
   return (
     session.transact((contents, container) => {
       let moved = 0;
@@ -188,6 +209,7 @@ export function depositAll(session, { includeHotbar = false } = {}) {
       for (let i = includeHotbar ? 0 : 9; i < container.size; i++) {
         const stack = container.getItem(i);
         if (!stack || (includeHotbar && i === session.lastSlot)) continue;
+        if (filter && !filter(stack.typeId)) continue;
         if (whyCantStore(stack)) {
           skipped++;
           continue;
@@ -301,4 +323,37 @@ export function upgradeBackpack(session) {
   container.setItem(found.slot, upgraded);
   session.tier = status.next;
   return true;
+}
+
+/**
+ * Builder ability: puts up to one full stack of `typeId` from the backpack
+ * into an EMPTY inventory slot. Returns how many were moved.
+ */
+export function refillSlot(session, inventorySlot, typeId) {
+  return (
+    session.transact((contents, container) => {
+      if (container.getItem(inventorySlot)) return 0;
+      const index = contents.findIndex((e) => e && e.typeId === typeId && !e.name && !e.enchants);
+      if (index < 0) return 0;
+      const entry = contents[index];
+      const n = Math.min(entry.amount, maxStackOf(typeId));
+      container.setItem(inventorySlot, deserializeItemStack({ ...entry, amount: n }));
+      entry.amount -= n;
+      if (entry.amount <= 0) contents[index] = null;
+      return n;
+    }) ?? 0
+  );
+}
+
+/** Removes one plain item of `typeId` from the backpack. Returns true if it had one. */
+export function consumeOne(session, typeId) {
+  return (
+    session.transact((contents) => {
+      const index = contents.findIndex((e) => e && e.typeId === typeId && !e.name);
+      if (index < 0) return false;
+      contents[index].amount -= 1;
+      if (contents[index].amount <= 0) contents[index] = null;
+      return true;
+    }) ?? false
+  );
 }

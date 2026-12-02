@@ -56,6 +56,10 @@ export function applyLore(itemStack, contents) {
   const filled = contents.filter((e) => e !== null);
   const lore = [`§r§7Slots: ${usageColor(filled.length, tier.capacity)}${filled.length}§7/${tier.capacity}`];
   if (tier.shared) lore.push("§r§3Shared Ender storage");
+  if (tier.ability) {
+    const off = itemStack.getDynamicProperty(DYNAMIC_PROPS.ABILITY_OFF) === true;
+    lore.push(`§r§9${tier.ability.name}${off ? " §8(off)" : ""}`);
+  }
 
   const totals = new Map();
   for (const e of filled) totals.set(e.typeId, (totals.get(e.typeId) ?? 0) + e.amount);

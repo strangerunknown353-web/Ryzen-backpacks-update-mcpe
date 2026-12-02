@@ -2,7 +2,8 @@ import { world, system } from "@minecraft/server";
 import { getTierByItemId } from "./modules/data/tierConfig.js";
 import { openHeldBackpack, depositAll } from "./modules/inventory/backpackInventory.js";
 import { openBackpackMenu, reportDeposit } from "./modules/ui/backpackMenu.js";
-import { playFeedback } from "./modules/sound.js";
+import { openFlair } from "./modules/effects.js";
+import "./modules/abilities.js";
 import { ADDON_VERSION } from "./modules/data/constants.js";
 
 /** Players with a backpack menu open — stops double-opening from spam-clicking. */
@@ -33,7 +34,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     }
 
     openMenus.add(player.id);
-    playFeedback(player, "open");
+    openFlair(player, session.tier);
     openBackpackMenu(player, session)
       .catch((error) => {
         console.warn(`[RyzenBackpacks] menu failed: ${error}\n${error?.stack ?? ""}`);

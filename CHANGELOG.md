@@ -2,6 +2,31 @@
 
 ## 3.0.0 (in progress)
 
+### Step 3: Abilities, sounds and effects
+Each themed backpack (and End/Magic) has a passive ability. It works while the backpack is anywhere in your inventory or off-hand. Switch it on or off from the backpack's menu; the tooltip shows its state. Your hotbar is never auto-stashed.
+
+| Backpack | Ability | What it does |
+|---|---|---|
+| Miner | Ore Stash | Ores, raw metals, gems, cobblestone, deepslate and similar go into the backpack. Haste I. |
+| Farmer | Harvester | Crops and seeds go into the backpack. Fully-grown wheat, carrots, potatoes, beetroot and nether wart replant themselves, using a seed from your inventory or the backpack. |
+| Builder | Block Refill | When the block stack in your hand runs out, it refills from the backpack. |
+| Explorer | Navigator | Coordinates and facing on screen. Night vision underground, at night, and outside the Overworld. |
+| Ocean | Tidecaller | Conduit Power in water. |
+| Nether | Flameguard | Fire Resistance while burning or in the Nether. |
+| Sculk | Warden Sense | Counts hostile mobs within 16 blocks and clicks when more appear. |
+| Cherry | Petal Glide | Sneak while falling to float down, with petal particles. |
+| Redstone | Overclock | Speed I while sprinting. |
+| Emerald | Trader's Charm | Hero of the Village near villagers. |
+| End | Void Saver | Falling into the End void teleports you back to your last safe spot (60s cooldown). |
+| Magic | Magnet | Pulls nearby items and XP to you. Sneak to pause. |
+
+Effects never replace a stronger effect you already have, for example Haste II from a beacon.
+
+**Sounds and effects**
+- Every backpack has its own opening sound (leather, iron, gold, diamond, netherite armour sounds, ender chest, enchanting table, warden heartbeat and others) and a themed particle burst.
+- Upgrading plays a level-up sound and an anvil sound with a burst of totem and sparkle particles.
+- Abilities have their own feedback: a pop when stashing or refilling, bone-meal sparkles when replanting, end-rod sparkles for the magnet, a portal burst for the void saver, a sculk click for warnings.
+
 ### Step 2: New backpacks and upgrades
 **7 new backpacks** (19 in total). The recipe pattern is the same for every backpack: corner item, string and a centre item.
 

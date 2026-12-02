@@ -3,6 +3,25 @@
  * (Item JSON, recipes, textures and lang are generated/kept in sync by tools/sync_tiers.py.)
  * `color` is the § colour code used for the tier's name in menus/tooltips.
  */
+/**
+ * Passive abilities, active while the backpack is anywhere in your inventory
+ * (or off-hand) and switched on. Logic lives in modules/abilities.js.
+ */
+export const ABILITIES = {
+  miner:    { name: "Ore Stash",      desc: "Ores, stone and gems go straight into the backpack. Haste I." },
+  farmer:   { name: "Harvester",      desc: "Crops and seeds go into the backpack. Harvested crops replant themselves." },
+  builder:  { name: "Block Refill",   desc: "When the block in your hand runs out, it refills from the backpack." },
+  explorer: { name: "Navigator",      desc: "Shows coordinates + facing. Night vision underground and at night." },
+  ocean:    { name: "Tidecaller",     desc: "Conduit Power while in water: breathe, see and mine underwater." },
+  nether:   { name: "Flameguard",     desc: "Fire Resistance while burning or in the Nether." },
+  sculk:    { name: "Warden Sense",   desc: "Warns you about hostile mobs within 16 blocks." },
+  cherry:   { name: "Petal Glide",    desc: "Sneak while falling to float down gently." },
+  redstone: { name: "Overclock",      desc: "Speed I while sprinting." },
+  emerald:  { name: "Trader's Charm", desc: "Hero of the Village near villagers: cheaper trades." },
+  end:      { name: "Void Saver",     desc: "Falling into the End void pulls you back to safety (60s cooldown)." },
+  magic:    { name: "Magnet",         desc: "Pulls nearby items and XP to you. Sneak to pause." },
+};
+
 const chest = { item: "minecraft:chest", count: 1 };
 const four = (item) => ({ item, count: 4 });
 
@@ -35,7 +54,7 @@ export const TIERS = [
   { id: "nether",    name: "Nether",    capacity: 36, color: "§4", kind: "themed" },
   { id: "sculk",     name: "Sculk",     capacity: 48, color: "§3", kind: "themed" },
   { id: "ender",     name: "Ender",     capacity: 27, color: "§2", kind: "themed", shared: true },
-].map((t) => ({ ...t, itemId: `ryzenbackpacks:${t.id}_backpack` }));
+].map((t) => ({ ...t, itemId: `ryzenbackpacks:${t.id}_backpack`, ability: ABILITIES[t.id] }));
 
 const MAIN = TIERS.filter((t) => t.kind === "main");
 

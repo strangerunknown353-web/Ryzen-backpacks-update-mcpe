@@ -8,6 +8,8 @@ export const DYNAMIC_PROPS = {
   /** Permanent unique id, assigned the first time a backpack is opened. Used to find the backpack again
    *  after the async menu, no matter which slot it moved to. */
   ID: "rb_id",
+  /** true when the player switched this backpack's ability off. */
+  ABILITY_OFF: "rb_ability_off",
 };
 
 /** Player dynamic property keys. */

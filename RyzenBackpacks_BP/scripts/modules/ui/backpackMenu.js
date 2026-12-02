@@ -14,6 +14,8 @@ import { isBackpackType, tierDisplayName } from "../data/tierConfig.js";
 import { slotLabel, slotIcon, stackLabel, prettyItemName } from "./slotDisplay.js";
 import { showForm } from "./forms.js";
 import { playFeedback } from "../sound.js";
+import { DYNAMIC_PROPS } from "../data/constants.js";
+import { upgradeFlair, abilityFlair } from "../effects.js";
 
 /**
  * Main backpack screen. v3: only filled slots are listed (no wall of
@@ -38,7 +40,10 @@ export async function openBackpackMenu(player, session) {
     const form = new ActionFormData()
       .title(found.stack.nameTag ? `§l${found.stack.nameTag}` : `§l${tierDisplayName(session.tier)}`)
       .body(
-        `${fillBar(used, cap)}\n§7${used}/${cap} slots used\n\n` +
+        `${fillBar(used, cap)}\n§7${used}/${cap} slots used\n` +
+          (session.tier.shared ? "§3Shared Ender storage - same items in every Ender Backpack you own.\n" : "") +
+          (session.tier.ability ? `§9${session.tier.ability.name}: §7${session.tier.ability.desc}\n` : "") +
+          "\n" +
           `§7Tap an item to take the whole stack.\n§8Tip: sneak + use the backpack to quick-deposit.`
       );
     const add = (label, icon, action) => {
@@ -52,6 +57,14 @@ export async function openBackpackMenu(player, session) {
       add("§6Take All", "textures/ui/upload_glyph", "takeAll");
       add("§6Take Some...", "textures/ui/arrow_down_small", "takeSome");
       add("§9Sort & Merge", "textures/ui/refresh_light", "sort");
+    }
+    if (session.tier.ability) {
+      const off = session.getFlag(DYNAMIC_PROPS.ABILITY_OFF) === true;
+      add(
+        `§9${session.tier.ability.name}: ${off ? "§cOFF" : "§aON"}\n§8tap to switch ${off ? "on" : "off"}`,
+        off ? "textures/ui/toggle_off" : "textures/ui/toggle_on",
+        "toggleAbility"
+      );
     }
     const upgrade = upgradeStatus(session);
     if (upgrade) {
@@ -87,6 +100,10 @@ export async function openBackpackMenu(player, session) {
     } else if (action === "sort") {
       sortContents(session);
       playFeedback(player, "sort");
+    } else if (action === "toggleAbility") {
+      const off = session.getFlag(DYNAMIC_PROPS.ABILITY_OFF) === true;
+      session.setFlag(DYNAMIC_PROPS.ABILITY_OFF, !off);
+      abilityFlair(player, "toggle");
     } else if (action === "upgrade") {
       await openUpgradeMenu(player, session);
     }
@@ -115,7 +132,7 @@ async function openUpgradeMenu(player, session) {
     return;
   }
   if (upgradeBackpack(session)) {
-    playFeedback(player, "upgrade");
+    upgradeFlair(player);
     player.sendMessage(`§aUpgraded to ${tierDisplayName(session.tier)}§a! (${session.tier.capacity} slots)`);
   }
 }
