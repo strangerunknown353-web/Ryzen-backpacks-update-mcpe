@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:explorer_backpack",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "explorer_backpack",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:explorer_backpack.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_explorer"
+        ]
+      },
+      "minecraft:rarity": {
+        "value": "uncommon"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ryzenbackpacks:gold_backpack_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FSF",
+      "SHS",
+      "FSF"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:gold_ingot"
+      },
+      "S": {
+        "item": "minecraft:string"
+      },
+      "H": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "result": {
+      "item": "ryzenbackpacks:gold_backpack"
+    }
+  }
+}

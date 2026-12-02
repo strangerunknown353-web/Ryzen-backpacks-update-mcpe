@@ -1,0 +1,16 @@
+pack.name=§l§6Ryzen Backpacks §r§7v3.0.0
+pack.description=12 backpack tiers with real per-slot storage. Resource pack.
+
+## RyzenBackpacks — item display names (auto-generated section)
+item.ryzenbackpacks:leather_backpack.name=Leather Backpack
+item.ryzenbackpacks:copper_backpack.name=Copper Backpack
+item.ryzenbackpacks:iron_backpack.name=Iron Backpack
+item.ryzenbackpacks:gold_backpack.name=Gold Backpack
+item.ryzenbackpacks:farmer_backpack.name=Farmer Backpack
+item.ryzenbackpacks:explorer_backpack.name=Explorer Backpack
+item.ryzenbackpacks:miner_backpack.name=Miner Backpack
+item.ryzenbackpacks:builder_backpack.name=Builder Backpack
+item.ryzenbackpacks:diamond_backpack.name=Diamond Backpack
+item.ryzenbackpacks:netherite_backpack.name=Netherite Backpack
+item.ryzenbackpacks:end_backpack.name=End Backpack
+item.ryzenbackpacks:magic_backpack.name=Magic Backpack

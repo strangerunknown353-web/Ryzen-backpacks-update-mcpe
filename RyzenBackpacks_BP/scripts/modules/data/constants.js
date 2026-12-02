@@ -1,0 +1,14 @@
+export const NAMESPACE = "ryzenbackpacks";
+export const ADDON_VERSION = "3.0.0";
+
+/** ItemStack dynamic property keys. */
+export const DYNAMIC_PROPS = {
+  /** JSON array of serialized slots (null = empty). Unchanged since v2 so old backpacks keep their items. */
+  CONTENTS: "rb_contents",
+  /** Permanent unique id, assigned the first time a backpack is opened. Used to find the backpack again
+   *  after the async menu, no matter which slot it moved to. */
+  ID: "rb_id",
+};
+
+/** Item tag every backpack carries (see items/*.json). */
+export const BACKPACK_TAG = "ryzenbackpacks:backpack";

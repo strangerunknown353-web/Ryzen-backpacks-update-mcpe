@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:iron_backpack",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "iron_backpack",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:iron_backpack.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_iron"
+        ]
+      },
+      "minecraft:rarity": {
+        "value": "common"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false
+    }
+  }
+}

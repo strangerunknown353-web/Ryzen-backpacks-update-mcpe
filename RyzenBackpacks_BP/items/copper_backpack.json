@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:copper_backpack",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "copper_backpack",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:copper_backpack.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_copper"
+        ]
+      },
+      "minecraft:rarity": {
+        "value": "common"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false
+    }
+  }
+}

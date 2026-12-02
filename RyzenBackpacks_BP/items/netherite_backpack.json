@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:netherite_backpack",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "netherite_backpack",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:netherite_backpack.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_netherite"
+        ]
+      },
+      "minecraft:rarity": {
+        "value": "rare"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false
+    }
+  }
+}

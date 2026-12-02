@@ -1,0 +1,42 @@
+{
+  "resource_pack_name": "RyzenBackpacks",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "leather_backpack": {
+      "textures": "textures/items/leather_backpack"
+    },
+    "copper_backpack": {
+      "textures": "textures/items/copper_backpack"
+    },
+    "iron_backpack": {
+      "textures": "textures/items/iron_backpack"
+    },
+    "gold_backpack": {
+      "textures": "textures/items/gold_backpack"
+    },
+    "farmer_backpack": {
+      "textures": "textures/items/farmer_backpack"
+    },
+    "explorer_backpack": {
+      "textures": "textures/items/explorer_backpack"
+    },
+    "miner_backpack": {
+      "textures": "textures/items/miner_backpack"
+    },
+    "builder_backpack": {
+      "textures": "textures/items/builder_backpack"
+    },
+    "diamond_backpack": {
+      "textures": "textures/items/diamond_backpack"
+    },
+    "netherite_backpack": {
+      "textures": "textures/items/netherite_backpack"
+    },
+    "end_backpack": {
+      "textures": "textures/items/end_backpack"
+    },
+    "magic_backpack": {
+      "textures": "textures/items/magic_backpack"
+    }
+  }
+}
