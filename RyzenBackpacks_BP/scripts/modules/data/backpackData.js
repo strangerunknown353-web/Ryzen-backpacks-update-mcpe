@@ -55,6 +55,7 @@ export function applyLore(itemStack, contents) {
   if (!tier) return;
   const filled = contents.filter((e) => e !== null);
   const lore = [`§r§7Slots: ${usageColor(filled.length, tier.capacity)}${filled.length}§7/${tier.capacity}`];
+  if (tier.shared) lore.push("§r§3Shared Ender storage");
 
   const totals = new Map();
   for (const e of filled) totals.set(e.typeId, (totals.get(e.typeId) ?? 0) + e.amount);

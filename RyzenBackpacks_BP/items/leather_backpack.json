@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:leather_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "common"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_leather"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "common"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

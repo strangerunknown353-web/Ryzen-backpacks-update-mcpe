@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:iron_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "common"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_iron"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "common"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

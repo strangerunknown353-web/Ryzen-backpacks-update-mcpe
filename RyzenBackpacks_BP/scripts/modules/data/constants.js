@@ -10,5 +10,11 @@ export const DYNAMIC_PROPS = {
   ID: "rb_id",
 };
 
+/** Player dynamic property keys. */
+export const PLAYER_PROPS = {
+  /** Shared Ender Backpack storage (JSON array, same format as CONTENTS). */
+  ENDER: "rb_ender_contents",
+};
+
 /** Item tag every backpack carries (see items/*.json). */
 export const BACKPACK_TAG = "ryzenbackpacks:backpack";

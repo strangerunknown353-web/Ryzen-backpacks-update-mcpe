@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:magic_backpack.name"
       },
       "minecraft:glint": true,
+      "minecraft:rarity": {
+        "value": "epic"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_magic"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "epic"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

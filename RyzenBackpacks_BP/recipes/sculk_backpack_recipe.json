@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ryzenbackpacks:sculk_backpack_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FSF",
+      "SHS",
+      "FSF"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:echo_shard"
+      },
+      "S": {
+        "item": "minecraft:string"
+      },
+      "H": {
+        "item": "minecraft:sculk_catalyst"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "result": {
+      "item": "ryzenbackpacks:sculk_backpack"
+    }
+  }
+}

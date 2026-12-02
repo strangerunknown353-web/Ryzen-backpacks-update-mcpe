@@ -1,5 +1,7 @@
-import { DYNAMIC_PROPS } from "../data/constants.js";
-import { readBackpackData, writeBackpackData, parseContents } from "../data/backpackData.js";
+import { ItemStack } from "@minecraft/server";
+import { DYNAMIC_PROPS, PLAYER_PROPS } from "../data/constants.js";
+import { writeBackpackData, applyLore, parseContents } from "../data/backpackData.js";
+import { getTierByItemId, nextUpgrade } from "../data/tierConfig.js";
 import {
   serializeItemStack,
   deserializeItemStack,
@@ -35,18 +37,16 @@ export function openHeldBackpack(player) {
   const slot = player.selectedSlotIndex;
   const held = container.getItem(slot);
   if (!held) return null;
-  const data = readBackpackData(held);
-  if (!data) return null;
+  const tier = getTierByItemId(held.typeId);
+  if (!tier) return null;
 
-  let id = held.getDynamicProperty(DYNAMIC_PROPS.ID);
-  if (typeof id !== "string") {
-    id = newId();
-    held.setDynamicProperty(DYNAMIC_PROPS.ID, id);
+  if (typeof held.getDynamicProperty(DYNAMIC_PROPS.ID) !== "string") {
+    held.setDynamicProperty(DYNAMIC_PROPS.ID, newId());
+    container.setItem(slot, held);
   }
-  writeBackpackData(held, data.contents); // also refreshes the tooltip of v2 backpacks
-  container.setItem(slot, held);
-
-  return new BackpackSession(player, id, data.tier, slot);
+  const session = new BackpackSession(player, held.getDynamicProperty(DYNAMIC_PROPS.ID), tier, slot);
+  session.transact(() => {}); // normalises old v2 data + refreshes the tooltip
+  return session;
 }
 
 export class BackpackSession {
@@ -77,8 +77,24 @@ export class BackpackSession {
   /** Fresh copy of the contents, or null if the backpack is gone. */
   contents() {
     const found = this.locate();
-    if (!found) return null;
-    return parseContents(found.stack.getDynamicProperty(DYNAMIC_PROPS.CONTENTS), this.tier.capacity);
+    return found ? this.read(found.stack) : null;
+  }
+
+  /** Ender backpacks keep their contents on the player; all others on the item. */
+  read(stack) {
+    const raw = this.tier.shared
+      ? this.player.getDynamicProperty(PLAYER_PROPS.ENDER)
+      : stack.getDynamicProperty(DYNAMIC_PROPS.CONTENTS);
+    return parseContents(raw, this.tier.capacity);
+  }
+
+  write(stack, contents) {
+    if (this.tier.shared) {
+      this.player.setDynamicProperty(PLAYER_PROPS.ENDER, JSON.stringify(contents));
+      applyLore(stack, contents);
+    } else {
+      writeBackpackData(stack, contents);
+    }
   }
 
   /**
@@ -93,9 +109,9 @@ export class BackpackSession {
       this.player.sendMessage("§cYour backpack isn't in your inventory any more.");
       return undefined;
     }
-    const contents = parseContents(found.stack.getDynamicProperty(DYNAMIC_PROPS.CONTENTS), this.tier.capacity);
+    const contents = this.read(found.stack);
     const result = mutate(contents, found.container);
-    writeBackpackData(found.stack, contents);
+    this.write(found.stack, contents);
     found.container.setItem(found.slot, found.stack);
     return result;
   }
@@ -234,4 +250,55 @@ export function sortContents(session) {
     sorted.forEach((e, i) => (contents[i] = e));
     return true;
   });
+}
+
+/** Counts how many of each upgrade material the player has. */
+export function upgradeStatus(session) {
+  const next = nextUpgrade(session.tier);
+  if (!next) return null;
+  const container = inventoryOf(session.player);
+  const have = new Map();
+  for (let i = 0; i < container.size; i++) {
+    const s = container.getItem(i);
+    if (s) have.set(s.typeId, (have.get(s.typeId) ?? 0) + s.amount);
+  }
+  const costs = next.upgrade.map((c) => ({ ...c, have: have.get(c.item) ?? 0 }));
+  return { next, costs, affordable: costs.every((c) => c.have >= c.count) };
+}
+
+/**
+ * Upgrades the backpack to the next main tier IN PLACE: takes the
+ * materials, swaps the item, and keeps id, contents and custom name.
+ * (Upgrading by crafting would wipe the contents, so it's done here.)
+ */
+export function upgradeBackpack(session) {
+  const status = upgradeStatus(session);
+  if (!status || !status.affordable) return false;
+  const found = session.locate();
+  if (!found) return false;
+  const { container } = found;
+
+  for (const cost of status.costs) {
+    let need = cost.count;
+    for (let i = 0; i < container.size && need > 0; i++) {
+      const s = container.getItem(i);
+      if (!s || s.typeId !== cost.item) continue;
+      const take = Math.min(need, s.amount);
+      need -= take;
+      if (take === s.amount) container.setItem(i, undefined);
+      else {
+        s.amount -= take;
+        container.setItem(i, s);
+      }
+    }
+  }
+
+  const contents = session.read(found.stack);
+  const upgraded = new ItemStack(status.next.itemId, 1);
+  upgraded.setDynamicProperty(DYNAMIC_PROPS.ID, session.id);
+  if (found.stack.nameTag) upgraded.nameTag = found.stack.nameTag;
+  writeBackpackData(upgraded, parseContents(JSON.stringify(contents), status.next.capacity));
+  container.setItem(found.slot, upgraded);
+  session.tier = status.next;
+  return true;
 }

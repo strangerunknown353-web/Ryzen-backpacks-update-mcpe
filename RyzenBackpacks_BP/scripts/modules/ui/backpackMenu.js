@@ -5,11 +5,13 @@ import {
   takeAll,
   depositAll,
   sortContents,
+  upgradeStatus,
+  upgradeBackpack,
 } from "../inventory/backpackInventory.js";
 import { fillBar } from "../data/backpackData.js";
 import { whyCantStore } from "../data/itemSerializer.js";
 import { isBackpackType, tierDisplayName } from "../data/tierConfig.js";
-import { slotLabel, slotIcon, stackLabel } from "./slotDisplay.js";
+import { slotLabel, slotIcon, stackLabel, prettyItemName } from "./slotDisplay.js";
 import { showForm } from "./forms.js";
 import { playFeedback } from "../sound.js";
 
@@ -51,6 +53,14 @@ export async function openBackpackMenu(player, session) {
       add("§6Take Some...", "textures/ui/arrow_down_small", "takeSome");
       add("§9Sort & Merge", "textures/ui/refresh_light", "sort");
     }
+    const upgrade = upgradeStatus(session);
+    if (upgrade) {
+      add(
+        `${upgrade.affordable ? "§b" : "§8"}Upgrade to ${upgrade.next.name}\n§8${session.tier.capacity} -> ${upgrade.next.capacity} slots, keeps items`,
+        "textures/ui/up_arrow",
+        "upgrade"
+      );
+    }
     for (const index of filled) add(slotLabel(contents[index]), slotIcon(contents[index]), index);
     add("§cClose", "textures/ui/cancel", "close");
 
@@ -77,7 +87,36 @@ export async function openBackpackMenu(player, session) {
     } else if (action === "sort") {
       sortContents(session);
       playFeedback(player, "sort");
+    } else if (action === "upgrade") {
+      await openUpgradeMenu(player, session);
     }
+  }
+}
+
+async function openUpgradeMenu(player, session) {
+  const status = upgradeStatus(session);
+  if (!status) return;
+  const lines = status.costs.map(
+    (c) => `${c.have >= c.count ? "§a" : "§c"}${c.count}x ${prettyItemName(c.item)} §8(you have ${c.have})`
+  );
+  const form = new ActionFormData()
+    .title(`§lUpgrade to ${tierDisplayName(status.next)}`)
+    .body(
+      `§7Slots: §f${session.tier.capacity} §7-> §a${status.next.capacity}\n` +
+        `§7Everything inside is kept, and so is the backpack's name.\n\n§7Materials:\n${lines.join("\n")}`
+    );
+  form.button(status.affordable ? "§2Upgrade!" : "§8Missing materials", "textures/ui/confirm");
+  form.button("§l« Back", "textures/ui/arrow_left");
+  const r = await showForm(player, form);
+  if (r.canceled || r.selection !== 0) return;
+  if (!status.affordable) {
+    playFeedback(player, "error");
+    player.sendMessage("§cYou don't have all the materials yet.");
+    return;
+  }
+  if (upgradeBackpack(session)) {
+    playFeedback(player, "upgrade");
+    player.sendMessage(`§aUpgraded to ${tierDisplayName(session.tier)}§a! (${session.tier.capacity} slots)`);
   }
 }
 

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ryzenbackpacks:emerald_backpack_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FSF",
+      "SHS",
+      "FSF"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:emerald"
+      },
+      "S": {
+        "item": "minecraft:string"
+      },
+      "H": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "result": {
+      "item": "ryzenbackpacks:emerald_backpack"
+    }
+  }
+}

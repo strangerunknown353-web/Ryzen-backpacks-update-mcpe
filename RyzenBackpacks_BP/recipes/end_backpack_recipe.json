@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.40",
+  "format_version": "1.21.60",
   "minecraft:recipe_shaped": {
     "description": {
       "identifier": "ryzenbackpacks:end_backpack_recipe"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "F": {
-        "item": "minecraft:ender_pearl"
+        "item": "minecraft:shulker_shell"
       },
       "S": {
         "item": "minecraft:string"

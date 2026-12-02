@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:gold_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "uncommon"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_gold"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "uncommon"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

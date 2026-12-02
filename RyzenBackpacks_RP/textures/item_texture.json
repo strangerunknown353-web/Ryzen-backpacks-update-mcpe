@@ -14,18 +14,6 @@
     "gold_backpack": {
       "textures": "textures/items/gold_backpack"
     },
-    "farmer_backpack": {
-      "textures": "textures/items/farmer_backpack"
-    },
-    "explorer_backpack": {
-      "textures": "textures/items/explorer_backpack"
-    },
-    "miner_backpack": {
-      "textures": "textures/items/miner_backpack"
-    },
-    "builder_backpack": {
-      "textures": "textures/items/builder_backpack"
-    },
     "diamond_backpack": {
       "textures": "textures/items/diamond_backpack"
     },
@@ -37,6 +25,39 @@
     },
     "magic_backpack": {
       "textures": "textures/items/magic_backpack"
+    },
+    "cherry_backpack": {
+      "textures": "textures/items/cherry_backpack"
+    },
+    "farmer_backpack": {
+      "textures": "textures/items/farmer_backpack"
+    },
+    "explorer_backpack": {
+      "textures": "textures/items/explorer_backpack"
+    },
+    "miner_backpack": {
+      "textures": "textures/items/miner_backpack"
+    },
+    "redstone_backpack": {
+      "textures": "textures/items/redstone_backpack"
+    },
+    "builder_backpack": {
+      "textures": "textures/items/builder_backpack"
+    },
+    "ocean_backpack": {
+      "textures": "textures/items/ocean_backpack"
+    },
+    "emerald_backpack": {
+      "textures": "textures/items/emerald_backpack"
+    },
+    "nether_backpack": {
+      "textures": "textures/items/nether_backpack"
+    },
+    "sculk_backpack": {
+      "textures": "textures/items/sculk_backpack"
+    },
+    "ender_backpack": {
+      "textures": "textures/items/ender_backpack"
     }
   }
 }

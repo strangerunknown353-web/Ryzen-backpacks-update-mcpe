@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:end_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "epic"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_end"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "epic"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

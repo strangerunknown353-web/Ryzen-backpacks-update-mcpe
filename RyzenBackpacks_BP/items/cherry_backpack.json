@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:cherry_backpack",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "cherry_backpack",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:cherry_backpack.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "uncommon"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_cherry"
+        ]
+      }
+    }
+  }
+}

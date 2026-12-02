@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.40",
+  "format_version": "1.21.60",
   "minecraft:recipe_shaped": {
     "description": {
       "identifier": "ryzenbackpacks:magic_backpack_recipe"
@@ -14,13 +14,13 @@
     ],
     "key": {
       "F": {
-        "item": "minecraft:amethyst_shard"
+        "item": "minecraft:amethyst_block"
       },
       "S": {
         "item": "minecraft:string"
       },
       "H": {
-        "item": "minecraft:amethyst_block"
+        "item": "minecraft:nether_star"
       }
     },
     "unlock": [

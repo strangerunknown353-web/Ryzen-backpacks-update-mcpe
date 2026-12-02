@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:diamond_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "rare"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_diamond"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "rare"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }

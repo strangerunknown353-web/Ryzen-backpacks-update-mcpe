@@ -7,6 +7,7 @@ const SOUNDS = {
   close: { id: "armor.equip_leather", pitch: 0.8 },
   itemMoved: { id: "random.pop", pitch: 1.2 },
   sort: { id: "item.book.page_turn", pitch: 1.0 },
+  upgrade: { id: "random.levelup", pitch: 1.2 },
   error: { id: "note.bass", pitch: 0.6 },
 };
 

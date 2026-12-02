@@ -1,21 +1,49 @@
 /**
  * Single source of truth for the backpack tiers at runtime.
+ * (Item JSON, recipes, textures and lang are generated/kept in sync by tools/sync_tiers.py.)
  * `color` is the § colour code used for the tier's name in menus/tooltips.
  */
+const chest = { item: "minecraft:chest", count: 1 };
+const four = (item) => ({ item, count: 4 });
+
+/*
+ * kind:
+ *   "main"   - the upgrade ladder. `upgrade` = what it costs to upgrade the
+ *              previous main tier into this one, keeping all contents.
+ *   "themed" - crafted only; gets a themed ability in step 3.
+ *   shared   - contents live on the PLAYER (like an ender chest): every Ender
+ *              Backpack you own opens the same storage.
+ */
 export const TIERS = [
-  { id: "leather",   name: "Leather",   itemId: "ryzenbackpacks:leather_backpack",   order: 1,  capacity: 9,  color: "§f" },
-  { id: "copper",    name: "Copper",    itemId: "ryzenbackpacks:copper_backpack",    order: 2,  capacity: 12, color: "§6" },
-  { id: "iron",      name: "Iron",      itemId: "ryzenbackpacks:iron_backpack",      order: 3,  capacity: 15, color: "§7" },
-  { id: "gold",      name: "Gold",      itemId: "ryzenbackpacks:gold_backpack",      order: 4,  capacity: 18, color: "§e" },
-  { id: "farmer",    name: "Farmer",    itemId: "ryzenbackpacks:farmer_backpack",    order: 5,  capacity: 20, color: "§a" },
-  { id: "explorer",  name: "Explorer",  itemId: "ryzenbackpacks:explorer_backpack",  order: 6,  capacity: 22, color: "§2" },
-  { id: "miner",     name: "Miner",     itemId: "ryzenbackpacks:miner_backpack",     order: 7,  capacity: 24, color: "§8" },
-  { id: "builder",   name: "Builder",   itemId: "ryzenbackpacks:builder_backpack",   order: 8,  capacity: 27, color: "§c" },
-  { id: "diamond",   name: "Diamond",   itemId: "ryzenbackpacks:diamond_backpack",   order: 9,  capacity: 30, color: "§b" },
-  { id: "netherite", name: "Netherite", itemId: "ryzenbackpacks:netherite_backpack", order: 10, capacity: 36, color: "§4" },
-  { id: "end",       name: "End",       itemId: "ryzenbackpacks:end_backpack",       order: 11, capacity: 45, color: "§3" },
-  { id: "magic",     name: "Magic",     itemId: "ryzenbackpacks:magic_backpack",     order: 12, capacity: 54, color: "§d" },
-];
+  { id: "leather",   name: "Leather",   capacity: 9,  color: "§f", kind: "main" },
+  { id: "copper",    name: "Copper",    capacity: 12, color: "§6", kind: "main", upgrade: [four("minecraft:copper_ingot"), chest] },
+  { id: "iron",      name: "Iron",      capacity: 15, color: "§7", kind: "main", upgrade: [four("minecraft:iron_ingot"), chest] },
+  { id: "gold",      name: "Gold",      capacity: 18, color: "§e", kind: "main", upgrade: [four("minecraft:gold_ingot"), chest] },
+  { id: "diamond",   name: "Diamond",   capacity: 30, color: "§b", kind: "main", upgrade: [four("minecraft:diamond"), chest] },
+  { id: "netherite", name: "Netherite", capacity: 36, color: "§4", kind: "main", upgrade: [{ item: "minecraft:netherite_ingot", count: 2 }, chest] },
+  { id: "end",       name: "End",       capacity: 45, color: "§3", kind: "main", upgrade: [four("minecraft:shulker_shell"), { item: "minecraft:ender_chest", count: 1 }] },
+  { id: "magic",     name: "Magic",     capacity: 54, color: "§5", kind: "main", upgrade: [four("minecraft:amethyst_block"), { item: "minecraft:nether_star", count: 1 }] },
+
+  { id: "cherry",    name: "Cherry",    capacity: 18, color: "§d", kind: "themed" },
+  { id: "farmer",    name: "Farmer",    capacity: 20, color: "§a", kind: "themed" },
+  { id: "explorer",  name: "Explorer",  capacity: 22, color: "§2", kind: "themed" },
+  { id: "miner",     name: "Miner",     capacity: 24, color: "§8", kind: "themed" },
+  { id: "redstone",  name: "Redstone",  capacity: 24, color: "§c", kind: "themed" },
+  { id: "builder",   name: "Builder",   capacity: 27, color: "§c", kind: "themed" },
+  { id: "ocean",     name: "Ocean",     capacity: 27, color: "§9", kind: "themed" },
+  { id: "emerald",   name: "Emerald",   capacity: 33, color: "§a", kind: "themed" },
+  { id: "nether",    name: "Nether",    capacity: 36, color: "§4", kind: "themed" },
+  { id: "sculk",     name: "Sculk",     capacity: 48, color: "§3", kind: "themed" },
+  { id: "ender",     name: "Ender",     capacity: 27, color: "§2", kind: "themed", shared: true },
+].map((t) => ({ ...t, itemId: `ryzenbackpacks:${t.id}_backpack` }));
+
+const MAIN = TIERS.filter((t) => t.kind === "main");
+
+/** The tier this one upgrades into (keeping its contents), or undefined. */
+export function nextUpgrade(tier) {
+  const i = MAIN.indexOf(tier);
+  return i >= 0 ? MAIN[i + 1] : undefined;
+}
 
 const BY_ITEM_ID = new Map(TIERS.map((t) => [t.itemId, t]));
 

@@ -14,17 +14,17 @@
         "value": "item.ryzenbackpacks:explorer_backpack.name"
       },
       "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "uncommon"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",
           "ryzenbackpacks:tier_explorer"
         ]
-      },
-      "minecraft:rarity": {
-        "value": "uncommon"
-      },
-      "minecraft:hand_equipped": false,
-      "minecraft:should_despawn": false
+      }
     }
   }
 }
