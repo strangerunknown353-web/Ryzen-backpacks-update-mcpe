@@ -68,6 +68,9 @@
     "backpack_lock": {
       "textures": "textures/items/backpack_lock"
     },
+    "backpack_guide": {
+      "textures": "textures/items/backpack_guide"
+    },
     "sleeping_roll": {
       "textures": "textures/items/sleeping_roll"
     }

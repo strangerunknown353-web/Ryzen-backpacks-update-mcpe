@@ -61,6 +61,7 @@ export async function openBackpackMenu(player, session) {
     if (used > 0) {
       add("§6Take All", "textures/ui/upload_glyph", "takeAll");
       add("§6Take Some...", "textures/ui/arrow_down_small", "takeSome");
+      if (used > 4) add("§3Search", "textures/ui/magnifyingGlass", "search");
       add("§9Sort & Merge", "textures/ui/refresh_light", "sort");
     }
     if (session.tier.ability) {
@@ -111,6 +112,8 @@ export async function openBackpackMenu(player, session) {
     } else if (action === "sort") {
       sortContents(session);
       playFeedback(player, "sort");
+    } else if (action === "search") {
+      await openSearch(player, session);
     } else if (action === "lock") {
       if (lockBackpack(player, session)) {
         playSound(player, "random.door_close", 1.2);
@@ -242,4 +245,37 @@ export async function openSettings(player) {
   if (r.canceled) return;
   saveSettings(player, Object.fromEntries(SETTING_DEFS.map((d, i) => [d.key, !!r.formValues[i]])));
   player.sendMessage("§aBackpack settings saved.");
+}
+
+/** Search the backpack by item name (English id, custom name, or partial). */
+async function openSearch(player, session) {
+  const ask = new ModalFormData().title("§lSearch Backpack").textField("Item name", "e.g. diamond, oak, sword");
+  const r = await showForm(player, ask);
+  if (r.canceled) return;
+  const query = String(r.formValues[0] ?? "").trim().toLowerCase();
+  if (!query) return;
+
+  while (true) {
+    const contents = session.contents();
+    if (!contents) return;
+    const matches = [];
+    contents.forEach((e, i) => {
+      if (!e) return;
+      const hay = `${e.typeId} ${prettyItemName(e.typeId)} ${e.name ?? ""}`.toLowerCase().replace(/_/g, " ");
+      if (hay.includes(query)) matches.push(i);
+    });
+    const total = matches.reduce((n, i) => n + contents[i].amount, 0);
+    const form = new ActionFormData()
+      .title(`§lSearch: ${query}`)
+      .body(matches.length ? `§7${matches.length} stack(s), ${total} item(s). Tap to take.` : "§cNothing matches.");
+    form.button("§l« Back", "textures/ui/arrow_left");
+    for (const i of matches) {
+      const icon = slotIcon(contents[i]);
+      icon ? form.button(slotLabel(contents[i]), icon) : form.button(slotLabel(contents[i]));
+    }
+    const pick = await showForm(player, form);
+    if (pick.canceled || pick.selection === 0) return;
+    if (takeFromSlot(session, matches[pick.selection - 1]) > 0) playFeedback(player, "itemMoved");
+    else return player.sendMessage("§eYour inventory is full.");
+  }
 }

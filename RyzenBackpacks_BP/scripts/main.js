@@ -7,6 +7,7 @@ import { canOpen } from "./modules/lock.js";
 import { ADDON_VERSION } from "./modules/data/constants.js";
 import "./modules/abilities.js";
 import "./modules/items.js";
+import "./modules/guide.js";
 
 /*
  * Opening a backpack:

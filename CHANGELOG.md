@@ -1,6 +1,13 @@
 # Changelog
 
-## 3.0.0 (in progress)
+## 3.0.0
+
+### Step 5: Polish and release
+- **Search:** find items in a backpack by name (shown once there are more than 4 stacks). Tap a result to take it.
+- **Backpack Guide** (new item, book + string): an in-game book covering getting started, every backpack (slots, recipe, upgrade path, ability), abilities, other items, and controls.
+- **First-join welcome:** new players get a message and a free Backpack Guide.
+- **Final review:** a test suite (`bash tests/run.sh`, 65 checks against a mock of the game's script API) covers storage, upgrades, abilities, locks, the Quiver, settings, and a click-through of every menu and guide page.
+- 3 promo images are in `release/v3.0.0/`.
 
 ### Step 4: Wearable 3D backpacks, new items and settings
 **Wear your backpack**

@@ -158,8 +158,22 @@ def belt_pouch():
     img.save(TEX / "belt_pouch.png")
     print("wrote belt_pouch.png")
 
+def guide_book():
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([7, 4, 26, 28], fill=(235, 225, 200))            # pages
+    d.rectangle([5, 3, 24, 27], fill=(120, 70, 40))              # cover
+    d.rectangle([5, 3, 7, 27], fill=(85, 45, 25))                # spine
+    d.rectangle([8, 4, 23, 5], fill=(155, 95, 55))               # highlight
+    # little backpack emblem
+    d.rectangle([11, 10, 20, 21], fill=(220, 170, 40))
+    d.rectangle([11, 10, 20, 12], fill=(180, 130, 25))
+    d.rectangle([14, 14, 17, 16], fill=(200, 200, 205))
+    d.rectangle([13, 8, 18, 9], fill=(220, 170, 40))
+    finish(img, "backpack_guide")
+
 def step4_items():
-    quiver(); lock(); sleeping_roll(); belt_pouch()
+    quiver(); lock(); sleeping_roll(); belt_pouch(); guide_book()
 
 if __name__ == "__main__":
     step4_items()
