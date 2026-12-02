@@ -4,7 +4,7 @@
     "description": {
       "identifier": "ryzenbackpacks:diamond_backpack",
       "menu_category": {
-        "category": "items"
+        "category": "equipment"
       }
     },
     "components": {
@@ -19,6 +19,10 @@
       },
       "minecraft:hand_equipped": false,
       "minecraft:should_despawn": false,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 0
+      },
       "minecraft:tags": {
         "tags": [
           "ryzenbackpacks:backpack",

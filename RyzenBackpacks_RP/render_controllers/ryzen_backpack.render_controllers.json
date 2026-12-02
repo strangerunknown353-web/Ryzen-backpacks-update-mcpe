@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.ryzenbackpacks.backpack": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "*": "!c.is_first_person"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.ryzenbackpacks.backpack_glint": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "*": "!c.is_first_person"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.enchanted"
+        }
+      ],
+      "textures": [
+        "Texture.default",
+        "Texture.enchanted"
+      ]
+    }
+  }
+}

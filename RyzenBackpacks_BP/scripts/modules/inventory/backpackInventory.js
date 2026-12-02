@@ -26,6 +26,26 @@ import {
  */
 
 const inventoryOf = (player) => player.getComponent("minecraft:inventory").container;
+
+/*
+ * A backpack can live in an inventory slot (number), or be WORN in the
+ * chest slot ("Chest") or held in the off-hand ("Offhand").
+ */
+export const EQUIP_SLOTS = ["Chest", "Offhand"];
+
+export function readSlot(player, slot) {
+  if (typeof slot === "number") return inventoryOf(player).getItem(slot);
+  try {
+    return player.getComponent("minecraft:equippable")?.getEquipment(slot);
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeSlot(player, slot, stack) {
+  if (typeof slot === "number") inventoryOf(player).setItem(slot, stack);
+  else player.getComponent("minecraft:equippable").setEquipment(slot, stack);
+}
 const newId = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
 
 /**
@@ -42,15 +62,14 @@ export function openHeldBackpack(player) {
  * pass refresh:false so they don't rewrite items every tick.
  */
 export function openBackpackAt(player, slot, { refresh = true } = {}) {
-  const container = inventoryOf(player);
-  const stack = container.getItem(slot);
+  const stack = readSlot(player, slot);
   if (!stack) return null;
   const tier = getTierByItemId(stack.typeId);
   if (!tier) return null;
 
   if (typeof stack.getDynamicProperty(DYNAMIC_PROPS.ID) !== "string") {
     stack.setDynamicProperty(DYNAMIC_PROPS.ID, newId());
-    container.setItem(slot, stack);
+    writeSlot(player, slot, stack);
   }
   const session = new BackpackSession(player, stack.getDynamicProperty(DYNAMIC_PROPS.ID), tier, slot);
   if (refresh) session.transact(() => {}); // normalises old v2 data + refreshes the tooltip
@@ -65,21 +84,31 @@ export class BackpackSession {
     this.lastSlot = slot;
   }
 
-  /** Finds the backpack in the player's inventory right now. */
+  /** Finds the backpack right now: inventory, worn in the chest slot, or off-hand. */
   locate() {
     const container = inventoryOf(this.player);
     const isOurs = (s) => s && s.typeId === this.tier.itemId && s.getDynamicProperty(DYNAMIC_PROPS.ID) === this.id;
+    const found = (slot, stack) => {
+      this.lastSlot = slot;
+      return { container, slot, stack, put: (st) => writeSlot(this.player, slot, st) };
+    };
 
-    let stack = container.getItem(this.lastSlot);
-    if (isOurs(stack)) return { container, slot: this.lastSlot, stack };
+    let stack = readSlot(this.player, this.lastSlot);
+    if (isOurs(stack)) return found(this.lastSlot, stack);
     for (let i = 0; i < container.size; i++) {
       stack = container.getItem(i);
-      if (isOurs(stack)) {
-        this.lastSlot = i;
-        return { container, slot: i, stack };
-      }
+      if (isOurs(stack)) return found(i, stack);
+    }
+    for (const slot of EQUIP_SLOTS) {
+      stack = readSlot(this.player, slot);
+      if (isOurs(stack)) return found(slot, stack);
     }
     return null;
+  }
+
+  /** True while the backpack is worn on the player's back. */
+  get worn() {
+    return this.locate()?.slot === "Chest";
   }
 
   /** Reads a dynamic property on the backpack item. */
@@ -133,7 +162,7 @@ export class BackpackSession {
     const contents = this.read(found.stack);
     const result = mutate(contents, found.container, found);
     this.write(found.stack, contents);
-    found.container.setItem(found.slot, found.stack);
+    found.put(found.stack);
     return result;
   }
 }
@@ -168,7 +197,7 @@ function insertEntry(contents, entry) {
  * Returns { moved, reason }.
  */
 export function storeFromSlot(session, inventorySlot, { quiet = false } = {}) {
-  const result = session.transact((contents, container) => storeInto(contents, container, inventorySlot)) ?? {
+  const result = session.transact((contents, container) => storeInto(contents, container, inventorySlot, session.tier)) ?? {
     moved: 0,
     reason: "missing",
   };
@@ -176,9 +205,10 @@ export function storeFromSlot(session, inventorySlot, { quiet = false } = {}) {
   return result;
 }
 
-function storeInto(contents, container, inventorySlot) {
+function storeInto(contents, container, inventorySlot, tier) {
   const stack = container.getItem(inventorySlot);
   if (!stack) return { moved: 0 };
+  if (tier?.accepts && !tier.accepts.test(stack.typeId)) return { moved: 0, reason: tier.acceptsText };
   const reason = whyCantStore(stack);
   if (reason) return { moved: 0, reason };
 
@@ -210,11 +240,12 @@ export function depositAll(session, { includeHotbar = false, filter = null } = {
         const stack = container.getItem(i);
         if (!stack || (includeHotbar && i === session.lastSlot)) continue;
         if (filter && !filter(stack.typeId)) continue;
+        if (session.tier.accepts && !session.tier.accepts.test(stack.typeId)) continue;
         if (whyCantStore(stack)) {
           skipped++;
           continue;
         }
-        const r = storeInto(contents, container, i);
+        const r = storeInto(contents, container, i, session.tier);
         moved += r.moved;
         if (r.reason) full = true;
       }
@@ -320,7 +351,7 @@ export function upgradeBackpack(session) {
   upgraded.setDynamicProperty(DYNAMIC_PROPS.ID, session.id);
   if (found.stack.nameTag) upgraded.nameTag = found.stack.nameTag;
   writeBackpackData(upgraded, parseContents(JSON.stringify(contents), status.next.capacity));
-  container.setItem(found.slot, upgraded);
+  found.put(upgraded);
   session.tier = status.next;
   return true;
 }

@@ -1,0 +1,195 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ryzenbackpacks.backpack",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "backpack",
+          "parent": "body",
+          "pivot": [
+            0,
+            23,
+            2.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                13,
+                2.5
+              ],
+              "size": [
+                8,
+                10,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                14,
+                6.5
+              ],
+              "size": [
+                6,
+                5,
+                2
+              ],
+              "uv": [
+                0,
+                14
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                21,
+                2
+              ],
+              "size": [
+                9,
+                3,
+                5
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                12,
+                3
+              ],
+              "size": [
+                7,
+                1,
+                3
+              ],
+              "uv": [
+                24,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                20,
+                6.75
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                40,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "name": "straps",
+          "parent": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.5,
+                13,
+                -2.6
+              ],
+              "size": [
+                1,
+                10,
+                1
+              ],
+              "uv": [
+                52,
+                0
+              ]
+            },
+            {
+              "origin": [
+                2.5,
+                13,
+                -2.6
+              ],
+              "size": [
+                1,
+                10,
+                1
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3.5,
+                23,
+                -2.6
+              ],
+              "size": [
+                1,
+                1,
+                5
+              ],
+              "uv": [
+                16,
+                14
+              ]
+            },
+            {
+              "origin": [
+                2.5,
+                23,
+                -2.6
+              ],
+              "size": [
+                1,
+                1,
+                5
+              ],
+              "uv": [
+                28,
+                14
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

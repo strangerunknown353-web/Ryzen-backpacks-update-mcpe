@@ -21,3 +21,7 @@ item.ryzenbackpacks:emerald_backpack.name=Emerald Backpack
 item.ryzenbackpacks:nether_backpack.name=Nether Backpack
 item.ryzenbackpacks:sculk_backpack.name=Sculk Backpack
 item.ryzenbackpacks:ender_backpack.name=Ender Backpack
+item.ryzenbackpacks:belt_pouch.name=Belt Pouch
+item.ryzenbackpacks:quiver.name=Quiver
+item.ryzenbackpacks:backpack_lock.name=Backpack Lock
+item.ryzenbackpacks:sleeping_roll.name=Sleeping Roll

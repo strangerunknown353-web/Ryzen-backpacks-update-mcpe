@@ -11,9 +11,11 @@ const SOUNDS = {
   error: { id: "note.bass", pitch: 0.6 },
 };
 
+import { getSettings } from "./settings.js";
+
 export function playFeedback(player, key) {
   const sound = SOUNDS[key];
-  if (!sound) return;
+  if (!sound || !getSettings(player).sounds) return;
   try {
     player.playSound(sound.id, { pitch: sound.pitch, volume: 0.8 });
   } catch {}

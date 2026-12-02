@@ -1,8 +1,9 @@
 import { world, system, BlockPermutation } from "@minecraft/server";
 import { DYNAMIC_PROPS } from "./data/constants.js";
 import { getTierByItemId } from "./data/tierConfig.js";
-import { openBackpackAt, depositAll, refillSlot, consumeOne } from "./inventory/backpackInventory.js";
+import { openBackpackAt, depositAll, refillSlot, consumeOne, readSlot, EQUIP_SLOTS } from "./inventory/backpackInventory.js";
 import { abilityFlair } from "./effects.js";
+import { getSettings, forgetPlayer } from "./settings.js";
 
 /*
  * Backpack abilities. A backpack's ability is active while it's anywhere in
@@ -47,9 +48,10 @@ const CROPS = {
 };
 
 // ---------- helpers ----------
-/** Map of tierId -> inventory slot (or -1 for off-hand) for every carried backpack with its ability on. */
+/** Map of tierId -> slot (inventory index, "Chest" or "Offhand") for every carried backpack with its ability on. */
 function activeAbilities(player) {
   const active = new Map();
+  if (!getSettings(player).abilities) return active;
   const container = player.getComponent("minecraft:inventory")?.container;
   if (!container) return active;
   for (let i = 0; i < container.size; i++) {
@@ -60,13 +62,13 @@ function activeAbilities(player) {
       active.set(tier.id, i);
     }
   }
-  try {
-    const off = player.getComponent("minecraft:equippable")?.getEquipment("Offhand");
-    const tier = off && getTierByItemId(off.typeId);
-    if (tier?.ability && !active.has(tier.id) && off.getDynamicProperty(DYNAMIC_PROPS.ABILITY_OFF) !== true) {
-      active.set(tier.id, -1);
+  for (const slot of EQUIP_SLOTS) {
+    const s = readSlot(player, slot); // worn on the back, or in the off-hand
+    const tier = s && getTierByItemId(s.typeId);
+    if (tier?.ability && !active.has(tier.id) && s.getDynamicProperty(DYNAMIC_PROPS.ABILITY_OFF) !== true) {
+      active.set(tier.id, slot);
     }
-  } catch {}
+  }
   return active;
 }
 
@@ -81,7 +83,7 @@ function effect(player, id, duration, amplifier = 0) {
 
 function sessionFor(player, active, tierId) {
   const slot = active.get(tierId);
-  if (slot === undefined || slot < 0) return null; // off-hand backpacks give effects but can't store
+  if (slot === undefined) return null;
   return openBackpackAt(player, slot, { refresh: false });
 }
 
@@ -128,6 +130,30 @@ function tickPlayer(player) {
     if (active.has("redstone") && player.isSprinting) effect(player, "speed", 60);
   } else if (active.has("redstone") && player.isSprinting) {
     effect(player, "speed", 60);
+  }
+
+  // Quiver: keep a stack of arrows in the inventory while holding a bow/crossbow.
+  if (active.has("quiver")) {
+    const container = player.getComponent("minecraft:inventory").container;
+    const held = container.getItem(player.selectedSlotIndex)?.typeId;
+    if (held === "minecraft:bow" || held === "minecraft:crossbow") {
+      let arrows = 0;
+      let empty = -1;
+      for (let i = 0; i < container.size; i++) {
+        const st = container.getItem(i);
+        if (!st) {
+          if (empty < 0 && i >= 9) empty = i;
+        } else if (/arrow$/.test(st.typeId)) arrows += st.amount;
+      }
+      if (arrows === 0 && empty >= 0) {
+        const session = sessionFor(player, active, "quiver");
+        const n = session && (refillSlot(session, empty, "minecraft:arrow") || refillSlot(session, empty, "minecraft:spectral_arrow"));
+        if (n) {
+          abilityFlair(player, "refill");
+          hud.push(`§6Quiver: +${n} arrows`);
+        }
+      }
+    }
   }
 
   // Explorer: HUD + night vision underground or at night.
@@ -190,7 +216,7 @@ function tickPlayer(player) {
   }
 
   // Magic: magnet.
-  if (active.has("magic") && !player.isSneaking) {
+  if (active.has("magic") && !(player.isSneaking && getSettings(player).magnetSneak)) {
     const near = player.dimension.getEntities({ location: player.location, maxDistance: 7 });
     let pulled = 0;
     for (const e of near) {
@@ -205,7 +231,7 @@ function tickPlayer(player) {
     if (pulled > 0 && tick % 20 === 0) abilityFlair(player, "magnet");
   }
 
-  if (hud.length > 0) {
+  if (hud.length > 0 && getSettings(player).hud) {
     try {
       player.onScreenDisplay.setActionBar(hud.join("  §8|  "));
     } catch {}
@@ -272,6 +298,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   lastSafe.delete(playerId);
   voidCooldown.delete(playerId);
   lastMobCount.delete(playerId);
+  forgetPlayer(playerId);
 });
 
 export { activeAbilities };

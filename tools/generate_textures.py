@@ -76,3 +76,90 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------------------
+# v3 step 4 items: pixel-art icons drawn at 32x32 and scaled up 7x so they sit
+# at the same resolution as the painted backpack icons.
+# ---------------------------------------------------------------------------
+from PIL import ImageFilter
+
+S = 32
+
+def outlined(img):
+    """Adds a 1px dark outline around everything drawn."""
+    alpha = img.getchannel("A").point(lambda a: 255 if a else 0)
+    grown = alpha.filter(ImageFilter.MaxFilter(3))
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.paste(Image.new("RGBA", img.size, OUT), mask=grown)
+    out.alpha_composite(img)
+    return out
+
+def finish(img, name):
+    img = outlined(img).resize((S * 7, S * 7), Image.NEAREST)
+    img.save(TEX / f"{name}.png")
+    print("wrote", f"{name}.png")
+
+def quiver():
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # arrows poking out (shafts + fletching)
+    for (x, y, c) in [(15, 4, (230, 230, 230)), (19, 3, (200, 60, 60)), (23, 5, (90, 160, 230))]:
+        d.line([(x - 4, y + 10), (x, y + 2)], fill=(150, 110, 60), width=1)
+        d.rectangle([x - 1, y, x + 1, y + 3], fill=c)
+    # leather tube, diagonal
+    tube = [(6, 26), (10, 29), (25, 12), (21, 9)]
+    d.polygon(tube, fill=(140, 85, 45))
+    d.line([(8, 26), (22, 11)], fill=(175, 115, 65), width=2)   # highlight
+    d.line([(10, 28), (24, 13)], fill=(105, 60, 30), width=1)   # shadow
+    for t in (0.25, 0.7):  # straps
+        x, y = 6 + (21 - 6) * t, 26 + (9 - 26) * t
+        d.line([(x, y + 1), (x + 4, y + 4)], fill=(70, 45, 25), width=2)
+    d.rectangle([20, 8, 25, 11], fill=(190, 150, 70))  # rim
+    finish(img, "quiver")
+
+def lock():
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.arc([9, 3, 23, 19], 180, 360, fill=(170, 170, 180), width=3)
+    d.line([(9, 11), (9, 15)], fill=(170, 170, 180), width=3)
+    d.line([(22, 11), (22, 15)], fill=(170, 170, 180), width=3)
+    d.rectangle([6, 14, 25, 28], fill=(220, 170, 40))
+    d.rectangle([6, 14, 25, 15], fill=(255, 220, 110))
+    d.rectangle([6, 27, 25, 28], fill=(160, 110, 20))
+    d.rectangle([14, 18, 17, 21], fill=(40, 30, 20))
+    d.rectangle([15, 21, 16, 25], fill=(40, 30, 20))
+    finish(img, "backpack_lock")
+
+def sleeping_roll():
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([3, 11, 28, 25], radius=6, fill=(185, 45, 45))
+    d.rectangle([5, 12, 27, 14], fill=(225, 90, 80))       # highlight
+    d.rectangle([5, 22, 27, 24], fill=(130, 25, 30))       # shadow
+    d.ellipse([22, 11, 29, 25], fill=(235, 220, 190))      # rolled end
+    d.ellipse([24, 14, 27, 22], fill=(185, 45, 45))
+    for x in (9, 17):                                      # leather straps
+        d.rectangle([x, 10, x + 2, 26], fill=(110, 70, 35))
+        d.rectangle([x, 16, x + 2, 18], fill=(200, 170, 80))
+    finish(img, "sleeping_roll")
+
+def belt_pouch():
+    base = Image.open(TEX / "leather_backpack.png").convert("RGBA")
+    w = base.width
+    small = base.resize((int(w * 0.68), int(w * 0.68)), Image.LANCZOS)
+    img = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # belt behind the pouch
+    d.rectangle([0, int(w * 0.40), w - 1, int(w * 0.52)], fill=OUT)
+    d.rectangle([0, int(w * 0.42), w - 1, int(w * 0.50)], fill=(95, 60, 30, 255))
+    d.rectangle([0, int(w * 0.43), w - 1, int(w * 0.44)], fill=(130, 85, 45, 255))
+    img.alpha_composite(small, ((w - small.width) // 2, int(w * 0.26)))
+    img.save(TEX / "belt_pouch.png")
+    print("wrote belt_pouch.png")
+
+def step4_items():
+    quiver(); lock(); sleeping_roll(); belt_pouch()
+
+if __name__ == "__main__":
+    step4_items()

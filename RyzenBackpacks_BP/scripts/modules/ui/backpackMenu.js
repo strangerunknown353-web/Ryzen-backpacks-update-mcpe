@@ -15,7 +15,9 @@ import { slotLabel, slotIcon, stackLabel, prettyItemName } from "./slotDisplay.j
 import { showForm } from "./forms.js";
 import { playFeedback } from "../sound.js";
 import { DYNAMIC_PROPS } from "../data/constants.js";
-import { upgradeFlair, abilityFlair } from "../effects.js";
+import { upgradeFlair, abilityFlair, playSound } from "../effects.js";
+import { lockOwner, hasLockItem, lockBackpack, unlockBackpack } from "../lock.js";
+import { SETTING_DEFS, getSettings, saveSettings } from "../settings.js";
 
 /**
  * Main backpack screen. v3: only filled slots are listed (no wall of
@@ -44,7 +46,10 @@ export async function openBackpackMenu(player, session) {
           (session.tier.shared ? "§3Shared Ender storage - same items in every Ender Backpack you own.\n" : "") +
           (session.tier.ability ? `§9${session.tier.ability.name}: §7${session.tier.ability.desc}\n` : "") +
           "\n" +
-          `§7Tap an item to take the whole stack.\n§8Tip: sneak + use the backpack to quick-deposit.`
+          `§7Tap an item to take the whole stack.\n` +
+          (session.tier.wearable
+            ? `§8Tap to wear it on your back. Double-sneak opens a worn backpack.\n§8Sneak + tap: quick-deposit.`
+            : `§8Sneak + tap: quick-deposit.`)
       );
     const add = (label, icon, action) => {
       icon ? form.button(label, icon) : form.button(label);
@@ -74,7 +79,13 @@ export async function openBackpackMenu(player, session) {
         "upgrade"
       );
     }
+    if (!session.tier.shared) {
+      const owner = lockOwner(session);
+      if (owner) add(`§6Unlock\n§8locked by ${owner.name} - returns the lock`, "textures/ui/unLock", "unlock");
+      else if (hasLockItem(player)) add("§6Lock\n§8only you will be able to open it", "textures/ui/lock_color", "lock");
+    }
     for (const index of filled) add(slotLabel(contents[index]), slotIcon(contents[index]), index);
+    add("§7Settings", "textures/ui/settings_glyph_color_2x", "settings");
     add("§cClose", "textures/ui/cancel", "close");
 
     const response = await showForm(player, form);
@@ -100,6 +111,15 @@ export async function openBackpackMenu(player, session) {
     } else if (action === "sort") {
       sortContents(session);
       playFeedback(player, "sort");
+    } else if (action === "lock") {
+      if (lockBackpack(player, session)) {
+        playSound(player, "random.door_close", 1.2);
+        player.sendMessage("§6Backpack locked. Only you can open it now.");
+      }
+    } else if (action === "unlock") {
+      if (unlockBackpack(player, session)) playSound(player, "random.door_open", 1.2);
+    } else if (action === "settings") {
+      await openSettings(player);
     } else if (action === "toggleAbility") {
       const off = session.getFlag(DYNAMIC_PROPS.ABILITY_OFF) === true;
       session.setFlag(DYNAMIC_PROPS.ABILITY_OFF, !off);
@@ -155,7 +175,9 @@ async function openStoreMenu(player, session) {
     const options = [];
     for (let i = 0; i < container.size; i++) {
       const stack = container.getItem(i);
-      if (stack && !isBackpackType(stack.typeId)) options.push({ slot: i, stack, blocked: whyCantStore(stack) });
+      if (!stack || isBackpackType(stack.typeId)) continue;
+      if (session.tier.accepts && !session.tier.accepts.test(stack.typeId)) continue;
+      options.push({ slot: i, stack, blocked: whyCantStore(stack) });
     }
     if (options.length === 0) {
       player.sendMessage("§eYou don't have anything to store.");
@@ -209,4 +231,15 @@ async function openTakeSomeMenu(player, session, contents, filled) {
   const amount = Number(r2.formValues[0]);
   if (takeFromSlot(session, index, amount) > 0) playFeedback(player, "itemMoved");
   else player.sendMessage("§eYour inventory is full.");
+}
+
+/** Per-player settings (sounds, particles, HUD, abilities...). */
+export async function openSettings(player) {
+  const current = getSettings(player);
+  const form = new ModalFormData().title("§lBackpack Settings");
+  for (const d of SETTING_DEFS) form.toggle(d.label, { defaultValue: current[d.key] });
+  const r = await showForm(player, form);
+  if (r.canceled) return;
+  saveSettings(player, Object.fromEntries(SETTING_DEFS.map((d, i) => [d.key, !!r.formValues[i]])));
+  player.sendMessage("§aBackpack settings saved.");
 }

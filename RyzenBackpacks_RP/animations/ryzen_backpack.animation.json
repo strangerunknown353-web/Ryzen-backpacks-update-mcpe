@@ -1,0 +1,34 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ryzenbackpacks.backpack.sway": {
+      "loop": true,
+      "bones": {
+        "backpack": {
+          "rotation": [
+            "math.sin(q.modified_distance_moved * 38.17) * 5.0 * q.modified_move_speed",
+            0,
+            "math.cos(q.modified_distance_moved * 19.08) * 2.5 * q.modified_move_speed"
+          ],
+          "position": [
+            0,
+            "math.abs(math.sin(q.modified_distance_moved * 38.17)) * 0.3 * q.modified_move_speed",
+            0
+          ]
+        }
+      }
+    },
+    "animation.ryzenbackpacks.backpack.idle": {
+      "loop": true,
+      "bones": {
+        "backpack": {
+          "position": [
+            0,
+            "math.sin(q.life_time * 90) * 0.08",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,10 @@ const TIER_PARTICLE = {
   netherite: "minecraft:lava_particle", diamond: "minecraft:villager_happy",
 };
 
+import { getSettings } from "./settings.js";
+
 export function playSound(player, id, pitch = 1, volume = 0.8) {
+  if (!getSettings(player).sounds) return;
   try {
     player.playSound(id, { pitch, volume });
   } catch {}
@@ -43,24 +46,27 @@ export function burst(dimension, location, particleId, count = 6, spread = 0.5) 
   }
 }
 
+const fx = (player) => getSettings(player).particles;
+
 const chestHeight = (p) => ({ x: p.location.x, y: p.location.y + 1.0, z: p.location.z });
 
 export function openFlair(player, tier) {
   playSound(player, OPEN_SOUND[tier.id] ?? "armor.equip_leather", 1.0);
   playSound(player, "random.chestopen", 1.3, 0.4);
   const particle = TIER_PARTICLE[tier.id];
-  if (particle) burst(player.dimension, chestHeight(player), particle, 8, 0.6);
+  if (particle && fx(player)) burst(player.dimension, chestHeight(player), particle, 8, 0.6);
 }
 
 export function upgradeFlair(player) {
   playSound(player, "random.levelup", 1.2);
   playSound(player, "random.anvil_use", 1.4, 0.5);
+  if (!fx(player)) return;
   burst(player.dimension, chestHeight(player), "minecraft:totem_particle", 20, 0.8);
   burst(player.dimension, chestHeight(player), "minecraft:villager_happy", 10, 0.8);
 }
 
 export function abilityFlair(player, kind, location = chestHeight(player)) {
-  const d = player.dimension;
+  const d = fx(player) ? player.dimension : { spawnParticle() {} };
   switch (kind) {
     case "stash":
       playSound(player, "random.pop", 1.6, 0.25);

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzenbackpacks:belt_pouch",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "belt_pouch",
+      "minecraft:display_name": {
+        "value": "item.ryzenbackpacks:belt_pouch.name"
+      },
+      "minecraft:glint": false,
+      "minecraft:rarity": {
+        "value": "common"
+      },
+      "minecraft:hand_equipped": false,
+      "minecraft:should_despawn": false,
+      "minecraft:tags": {
+        "tags": [
+          "ryzenbackpacks:backpack",
+          "ryzenbackpacks:tier_pouch"
+        ]
+      }
+    }
+  }
+}

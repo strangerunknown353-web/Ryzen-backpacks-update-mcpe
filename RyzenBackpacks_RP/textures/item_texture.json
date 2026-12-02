@@ -58,6 +58,18 @@
     },
     "ender_backpack": {
       "textures": "textures/items/ender_backpack"
+    },
+    "belt_pouch": {
+      "textures": "textures/items/belt_pouch"
+    },
+    "quiver": {
+      "textures": "textures/items/quiver"
+    },
+    "backpack_lock": {
+      "textures": "textures/items/backpack_lock"
+    },
+    "sleeping_roll": {
+      "textures": "textures/items/sleeping_roll"
     }
   }
 }

@@ -19,6 +19,7 @@ export const ABILITIES = {
   redstone: { name: "Overclock",      desc: "Speed I while sprinting." },
   emerald:  { name: "Trader's Charm", desc: "Hero of the Village near villagers: cheaper trades." },
   end:      { name: "Void Saver",     desc: "Falling into the End void pulls you back to safety (60s cooldown)." },
+  quiver:   { name: "Auto-Nock",      desc: "Holding a bow or crossbow with no arrows? A stack is pulled from the quiver." },
   magic:    { name: "Magnet",         desc: "Pulls nearby items and XP to you. Sneak to pause." },
 };
 
@@ -34,7 +35,8 @@ const four = (item) => ({ item, count: 4 });
  *              Backpack you own opens the same storage.
  */
 export const TIERS = [
-  { id: "leather",   name: "Leather",   capacity: 9,  color: "§f", kind: "main" },
+  { id: "pouch",     name: "Belt",      capacity: 5,  color: "§f", kind: "main", noun: "Pouch", wearable: false },
+  { id: "leather",   name: "Leather",   capacity: 9,  color: "§f", kind: "main", upgrade: [four("minecraft:leather"), chest] },
   { id: "copper",    name: "Copper",    capacity: 12, color: "§6", kind: "main", upgrade: [four("minecraft:copper_ingot"), chest] },
   { id: "iron",      name: "Iron",      capacity: 15, color: "§7", kind: "main", upgrade: [four("minecraft:iron_ingot"), chest] },
   { id: "gold",      name: "Gold",      capacity: 18, color: "§e", kind: "main", upgrade: [four("minecraft:gold_ingot"), chest] },
@@ -54,7 +56,16 @@ export const TIERS = [
   { id: "nether",    name: "Nether",    capacity: 36, color: "§4", kind: "themed" },
   { id: "sculk",     name: "Sculk",     capacity: 48, color: "§3", kind: "themed" },
   { id: "ender",     name: "Ender",     capacity: 27, color: "§2", kind: "themed", shared: true },
-].map((t) => ({ ...t, itemId: `ryzenbackpacks:${t.id}_backpack`, ability: ABILITIES[t.id] }));
+
+  { id: "quiver",    name: "Quiver",    capacity: 6,  color: "§6", kind: "special", noun: "", wearable: false,
+    accepts: /^minecraft:(spectral_)?arrow$/, acceptsText: "Quivers only hold arrows." },
+].map((t) => ({
+  wearable: true,
+  noun: "Backpack",
+  ...t,
+  itemId: t.id === "pouch" || t.id === "quiver" ? `ryzenbackpacks:${t.id === "pouch" ? "belt_pouch" : "quiver"}` : `ryzenbackpacks:${t.id}_backpack`,
+  ability: ABILITIES[t.id],
+}));
 
 const MAIN = TIERS.filter((t) => t.kind === "main");
 
@@ -77,5 +88,5 @@ export function isBackpackType(itemId) {
 
 /** "§bDiamond Backpack" */
 export function tierDisplayName(tier) {
-  return `${tier.color}${tier.name} Backpack`;
+  return `${tier.color}${tier.name}${tier.noun ? ` ${tier.noun}` : ""}`;
 }

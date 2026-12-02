@@ -8,6 +8,18 @@ import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "RyzenBackpacks_BP", ROOT / "RyzenBackpacks_RP"
 
+# Non-backpack items: id -> (display name, rarity, glint, stack size, pattern, key, tags)
+EXTRA = {
+    "belt_pouch": ("Belt Pouch", "common", False, 1, [" S ", "L L", "LLL"],
+                   {"S": "minecraft:string", "L": "minecraft:leather"}, ["ryzenbackpacks:backpack", "ryzenbackpacks:tier_pouch"]),
+    "quiver": ("Quiver", "uncommon", False, 1, ["LS ", "LAS", "LS "],
+               {"L": "minecraft:leather", "S": "minecraft:string", "A": "minecraft:arrow"}, ["ryzenbackpacks:backpack", "ryzenbackpacks:tier_quiver"]),
+    "backpack_lock": ("Backpack Lock", "uncommon", False, 16, [" N ", "N N", "III"],
+                      {"N": "minecraft:iron_nugget", "I": "minecraft:iron_ingot"}, []),
+    "sleeping_roll": ("Sleeping Roll", "common", False, 1, ["WWW", "LSL"],
+                      {"W": {"tag": "minecraft:wool"}, "L": "minecraft:leather", "S": "minecraft:string"}, []),
+}
+
 # id: (display name, rarity, glint, corner item F, centre item H)   - pattern FSF / SHS / FSF, S = string
 TIERS = {
     "leather":   ("Leather Backpack",   "common",   False, "minecraft:leather",          "minecraft:chest"),
@@ -35,46 +47,55 @@ def dump(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
+def item_json(ident, icon, rarity, glint, stack, tags, wearable):
+    comps = {
+        "minecraft:max_stack_size": stack,
+        "minecraft:icon": icon,
+        "minecraft:display_name": {"value": f"item.{ident}.name"},
+        "minecraft:glint": glint,
+        "minecraft:rarity": {"value": rarity},
+        "minecraft:hand_equipped": False,
+        "minecraft:should_despawn": False,
+    }
+    if wearable:
+        # Worn in the chest slot -> rendered on the player's back (see RP attachables).
+        comps["minecraft:wearable"] = {"slot": "slot.armor.chest", "protection": 0}
+    if tags:
+        comps["minecraft:tags"] = {"tags": tags}
+    return {"format_version": "1.21.60",
+            "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": "equipment"}},
+                               "components": comps}}
+
+def recipe_json(name, ident, pattern, key):
+    return {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+        "description": {"identifier": f"ryzenbackpacks:{name}_recipe"},
+        "tags": ["crafting_table"], "pattern": pattern,
+        "key": {k: (v if isinstance(v, dict) else {"item": v}) for k, v in key.items()},
+        "unlock": [{"item": "minecraft:string"}], "result": {"item": ident}}}
+
 def main():
     lang_lines, textures = [], {}
     for tid, (name, rarity, glint, corner, centre) in TIERS.items():
         ident = f"ryzenbackpacks:{tid}_backpack"
-        dump(BP / f"items/{tid}_backpack.json", {
-            "format_version": "1.21.60",
-            "minecraft:item": {
-                "description": {"identifier": ident, "menu_category": {"category": "items"}},
-                "components": {
-                    "minecraft:max_stack_size": 1,
-                    "minecraft:icon": f"{tid}_backpack",
-                    "minecraft:display_name": {"value": f"item.{ident}.name"},
-                    "minecraft:glint": glint,
-                    "minecraft:rarity": {"value": rarity},
-                    "minecraft:hand_equipped": False,
-                    "minecraft:should_despawn": False,
-                    "minecraft:tags": {"tags": ["ryzenbackpacks:backpack", f"ryzenbackpacks:tier_{tid}"]},
-                },
-            },
-        })
-        dump(BP / f"recipes/{tid}_backpack_recipe.json", {
-            "format_version": "1.21.60",
-            "minecraft:recipe_shaped": {
-                "description": {"identifier": f"ryzenbackpacks:{tid}_backpack_recipe"},
-                "tags": ["crafting_table"],
-                "pattern": ["FSF", "SHS", "FSF"],
-                "key": {"F": {"item": corner}, "S": {"item": "minecraft:string"}, "H": {"item": centre}},
-                "unlock": [{"item": "minecraft:string"}],
-                "result": {"item": ident},
-            },
-        })
+        dump(BP / f"items/{tid}_backpack.json", item_json(ident, f"{tid}_backpack", rarity, glint, 1,
+             ["ryzenbackpacks:backpack", f"ryzenbackpacks:tier_{tid}"], True))
+        dump(BP / f"recipes/{tid}_backpack_recipe.json", recipe_json(f"{tid}_backpack", ident, ["FSF", "SHS", "FSF"],
+             {"F": corner, "S": "minecraft:string", "H": centre}))
         lang_lines.append(f"item.{ident}.name={name}")
         textures[f"{tid}_backpack"] = {"textures": f"textures/items/{tid}_backpack"}
+    for iid, (name, rarity, glint, stack, pattern, key, tags) in EXTRA.items():
+        ident = f"ryzenbackpacks:{iid}"
+        dump(BP / f"items/{iid}.json", item_json(ident, iid, rarity, glint, stack, tags, False))
+        dump(BP / f"recipes/{iid}_recipe.json", recipe_json(iid, ident, pattern, key))
+        lang_lines.append(f"item.{ident}.name={name}")
+        textures[iid] = {"textures": f"textures/items/{iid}"}
 
     lang = RP / "texts/en_US.lang"
     head = lang.read_text(encoding="utf-8").split("## RyzenBackpacks — item")[0]
     lang.write_text(head + "## RyzenBackpacks — item display names (generated by tools/sync_tiers.py)\n" + "\n".join(lang_lines) + "\n", encoding="utf-8")
     dump(RP / "textures/item_texture.json", {"resource_pack_name": "RyzenBackpacks", "texture_name": "atlas.items", "texture_data": textures})
-    missing = [t for t in TIERS if not (RP / f"textures/items/{t}_backpack.png").exists()]
-    print(f"Synced {len(TIERS)} tiers." + (f" MISSING TEXTURES: {missing}" if missing else ""))
+    missing = [t for t in textures if not (RP / f"{textures[t]['textures']}.png").exists()]
+    print(f"Synced {len(TIERS)} backpacks + {len(EXTRA)} items." + (f" MISSING TEXTURES: {missing}" if missing else ""))
 
 if __name__ == "__main__":
     main()

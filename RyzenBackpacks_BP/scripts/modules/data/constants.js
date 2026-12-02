@@ -10,6 +10,9 @@ export const DYNAMIC_PROPS = {
   ID: "rb_id",
   /** true when the player switched this backpack's ability off. */
   ABILITY_OFF: "rb_ability_off",
+  /** Set when locked with a Backpack Lock: owner's player id + name. */
+  OWNER_ID: "rb_owner_id",
+  OWNER_NAME: "rb_owner_name",
 };
 
 /** Player dynamic property keys. */

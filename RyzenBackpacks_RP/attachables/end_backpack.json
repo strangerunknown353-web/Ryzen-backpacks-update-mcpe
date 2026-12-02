@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ryzenbackpacks:end_backpack.player",
+      "item": {
+        "ryzenbackpacks:end_backpack": "query.owner_identifier == 'minecraft:player'"
+      },
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/backpacks/end_backpack",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.ryzenbackpacks.backpack"
+      },
+      "animations": {
+        "sway": "animation.ryzenbackpacks.backpack.sway",
+        "idle": "animation.ryzenbackpacks.backpack.idle"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "sway": "q.modified_move_speed > 0.05"
+          },
+          {
+            "idle": "q.modified_move_speed <= 0.05"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ryzenbackpacks.backpack"
+      ]
+    }
+  }
+}
